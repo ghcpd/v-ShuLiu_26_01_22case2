@@ -1,0 +1,6 @@
+# Development and test dependencies (partially upgraded)
+
+pandas>=2.0,<3.0
+rich>=13.0.0,<14.0.0
+pytest
+coverage

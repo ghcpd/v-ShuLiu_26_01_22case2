@@ -1,0 +1,8 @@
+{
+  "description": "Target modern dependency set after the upgrade.",
+  "python": ">=3.8",
+  "dependencies": {
+    "pandas": ">=2.0,<3.0",
+    "rich": ">=13.0.0,<14.0.0"
+  }
+}
