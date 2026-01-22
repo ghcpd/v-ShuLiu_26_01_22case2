@@ -1,0 +1,154 @@
+**Role & Objective**
+You are an expert AI programming assistant (GitHub Copilot) using the GPT-5.1 model. Your objective is to perform a Task / maintenance / Dependency upgrade on a small Python project named "metrics-dashboard-dep-upgrade". You must modernize and normalize the project’s dependency management and tooling while keeping the business logic and observable behavior of the app unchanged.
+
+**Inputs & Context**
+- You are given a small Python project with the following structure (paths are relative to the repository root, referred to as TASK_ROOT):
+  - `app/`: business logic (load numbers, compute basic statistics, render a short text report). This is the stable baseline behavior and must not change semantically.
+  - `config/`: JSON and other configuration, including:
+    - `config/dependencies_legacy.json`: legacy dependency set (e.g., `pandas==1.3.5`, `rich==10.16.2`).
+    - `config/dependencies_target.json`: target modern dependency set (e.g., `pandas>=2.0,<3.0`, `rich>=13.0.0,<14.0.0`).
+  - `scripts/`: helper scripts for installation, build, and upgrade checks (currently tailored to legacy dependencies).
+  - Root requirements files:
+    - `requirements.txt`: legacy runtime dependencies (initially pinned to old versions).
+    - `requirements-dev.txt`: partially upgraded development/test dependencies.
+  - `tests/`: currently contains only placeholder tests.
+  - `run_tests.py`: baseline unified test entry script that is not yet compliant with the final requirements.
+- The project is currently stuck between:
+  - A legacy dependency set, still used by some environments and reflected in `requirements.txt` and `config/dependencies_legacy.json`.
+  - A desired target dependency set, defined in `config/dependencies_target.json` and partially in `requirements-dev.txt`.
+- Versions and dependency sets are inconsistent across files, helper scripts only understand legacy pins, and there is no single reliable way to set up a fresh environment.
+- Execution environment assumptions:
+  - OS: Windows 10+ (but your solution should remain portable where possible).
+  - Python: 3.8+.
+  - Apart from common test tools like `pytest` and `coverage`, you must not introduce new mandatory third-party dependencies.
+
+**Step-by-Step Instructions**
+1. **Repository Analysis**
+   1.1. Inspect the project structure under TASK_ROOT, focusing on:
+       - `app/` for business logic and its public functions.
+       - `config/dependencies_legacy.json` and `config/dependencies_target.json` for legacy vs target dependency definitions.
+       - `requirements.txt` and `requirements-dev.txt` for current runtime and dev/test dependencies.
+       - `scripts/` for helper scripts handling installation, build, and upgrade checks.
+       - `run_tests.py` for the current unified test entry behavior.
+       - `tests/` for existing test coverage (initially placeholder only).
+   1.2. Identify inconsistencies between:
+       - Legacy configuration (`dependencies_legacy.json`, `requirements.txt`).
+       - Target configuration (`dependencies_target.json`, partially `requirements-dev.txt`).
+       - Behavior of existing helper scripts (e.g., using only legacy pins or only `requirements.txt`).
+
+2. **Dependency Normalization & Upgrade Strategy**
+   2.1. Define a clear, single source of truth for the **target runtime dependency set**, based primarily on `config/dependencies_target.json`.
+   2.2. Define how the **legacy dependency set** is preserved for reference, primarily via `config/dependencies_legacy.json` and an explicit legacy requirements file.
+   2.3. Normalize dependency definitions so that:
+       - `requirements.txt` reflects the **target** runtime dependencies consistent with `config/dependencies_target.json`.
+       - A separate file (e.g., `requirements-legacy.txt`) preserves the legacy pins that match `config/dependencies_legacy.json`.
+       - `requirements-dev.txt` clearly represents **development/test** dependencies, including tools such as `pytest` and `coverage`, and may also include target-compatible runtime dependencies if appropriate.
+   2.4. Ensure that any changes to dependency versions **do not require** changes to the behavior of the business logic in `app/`.
+   2.5. Keep any dependency upgrade logic deterministic and explicit (no hidden network calls beyond standard package installation flows invoked by the user).
+
+3. **Scripts and Automation for Dependencies**
+   3.1. Implement or refactor helper scripts under `scripts/` to support a clean, modern workflow:
+       - Provide a script (e.g., `scripts/install_deps.py`) that can:
+         - Read a JSON config file like `config/dependencies_target.json`.
+         - Generate a pip-style install command (e.g., `pip install pandas>=2.0,<3.0 rich>=13.0.0,<14.0.0`).
+         - Optionally write a `requirements.txt` file that reflects the target dependencies.
+       - Preserve and clearly label any legacy installation script (e.g., `scripts/install_deps_legacy.py`) as legacy, and update it if needed to re-use modern helpers while ensuring behavior remains consistent with its historical purpose (e.g., generating legacy install commands and optionally hinting at the modern target set).
+   3.2. Implement or refactor an upgrade-check script (e.g., `scripts/upgrade_check.py`) that:
+       - Compares `requirements.txt` against `config/dependencies_target.json`.
+       - Returns an exit code of 0 if `requirements.txt` is consistent with the target configuration (best-effort textual or token-based comparison is acceptable) and non-zero otherwise.
+       - Prints only neutral, developer-oriented logs (e.g., which tokens are missing or mismatched), with no custom success banners.
+   3.3. Update any build script (e.g., `scripts/build_project.py`) to:
+       - Reflect the **target** dependency configuration.
+       - Optionally print which dependencies are considered for the build.
+       - Avoid performing heavy operations; simple, clear, and verifiable behavior is sufficient for this kata.
+   3.4. Clearly distinguish in the code and documentation:
+       - Which configuration files drive **runtime** dependencies.
+       - Which files drive **development/test** dependencies.
+       - How to switch or check between legacy and target sets.
+
+4. **Unified Test Entry Script Implementation**
+   4.1. Refactor and finalize `run_tests.py` so that it becomes the **single** unified test entry point with the following behavior:
+       - When executed as `python run_tests.py` from TASK_ROOT:
+         - Discovers and runs all tests under `tests/` and any subdirectories.
+         - Uses `pytest` as the primary test runner **when pytest is importable**.
+         - Falls back to `unittest` test discovery and execution when `pytest` is not available.
+       - Returns exit code 0 **only when all tests pass**; otherwise returns a non-zero exit code.
+       - May print neutral, developer-oriented information (framework used, test counts, timings) but must **not** print any custom success banners such as `PASS`, `ALL TESTS PASSED`, `ALL GREEN`, `OK!!!`, etc.
+   4.2. For the pytest path:
+       - Use `pytest` in a way that reliably propagates the correct exit code.
+   4.3. For the unittest fallback path:
+       - Use `unittest` discovery starting from `tests/`.
+       - Ensure that failures and errors lead to a non-zero exit code.
+   4.4. Ensure that `run_tests.py` itself does not depend on any additional third-party libraries beyond what is already allowed (pytest, coverage).
+
+5. **Test Suite Enhancements**
+   5.1. Design and implement meaningful tests under `tests/` that cover:
+       - **Business logic under `app/`**:
+         - Data loading and statistics computation (e.g., functions that load numbers and compute count, mean, min, max).
+         - Report rendering (e.g., functions that format a text report based on computed statistics), including exact string formatting where appropriate.
+       - **Dependency management behavior**:
+         - Core helper functions in the new or refactored dependency scripts (e.g., reading dependency configs, generating install commands, writing requirements files).
+         - The upgrade-check logic, validating behavior in both matching and non-matching scenarios (e.g., when `requirements.txt` reflects target vs legacy pins).
+   5.2. Keep tests focused on verifying behavior and configuration, not implementation details.
+   5.3. Ensure tests are compatible with both pytest and unittest discovery mechanisms.
+
+6. **Business Logic Stability**
+   6.1. Treat all functions exposed from `app/` as part of the public business API whose **semantics must remain stable**:
+       - For the same inputs, these functions must produce the same outputs (e.g., same numeric results, same report strings) before and after your dependency-upgrade work.
+   6.2. Do not change the external behavior or interface of these functions; only add tests and tooling around them.
+   6.3. If internal refactoring is absolutely necessary for compatibility with target dependencies, ensure it is strictly behavior-preserving and covered by tests.
+
+7. **Documentation Updates**
+   7.1. Update `README.md` to clearly explain:
+       - The original dependency problems (legacy vs target, inconsistent files, scripts only understanding legacy pins, lack of a single reliable install/upgrade command).
+       - The new normalized structure of dependency configuration:
+         - Which files define legacy dependencies vs target dependencies.
+         - Which files are used for runtime vs development/test dependencies.
+       - How to set up a fresh environment for local development and for CI.
+       - How to run the unified tests using `python run_tests.py`.
+       - How to run any key helper scripts (e.g., install, upgrade check, build script) with example commands.
+   7.2. Keep documentation concise, accurate, and aligned with the actual scripts and configuration.
+
+8. **Execution and Verification**
+   8.1. After implementing the changes, execute the unified test entry script in your environment from TASK_ROOT using:
+       - `python run_tests.py`
+   8.2. Observe the test output and exit code to confirm that:
+       - All tests are discovered and run.
+       - The exit code is 0 only when all tests pass.
+   8.3. Base your final reasoning and any summary on **actual** test execution results, not hypothetical behavior.
+
+**Output Specification**
+- Provide the following as your final, single-turn response (no further interaction expected):
+  1. A concise summary of the main scripts, configuration files, and modules you added or modified, with emphasis on dependency management and testing.
+  2. A description of your dependency-upgrade strategy and the resulting workflow, including how developers and CI should:
+     - Install or upgrade dependencies.
+     - Distinguish between legacy and target dependency sets.
+     - Run the unified tests.
+  3. The exact command you ran from TASK_ROOT to execute the tests (e.g., `python run_tests.py`).
+  4. Whether all tests passed; if not, provide a brief, specific summary of how many tests failed and the types of errors encountered.
+  5. A clear indication that your conclusions are based on **actual** execution of the unified test entry script.
+
+**Constraints & Preferences**
+- Do not introduce new mandatory third-party dependencies beyond common test tools (`pytest`, `coverage`).
+- Preserve the public, observable behavior of business logic functions under `app/`.
+- Keep changes to business logic minimal and behavior-preserving; focus your work on dependency management, scripts, tests, and documentation.
+- Ensure all scripts and instructions work on Python 3.8+ and Windows 10+.
+- Maintain clear separation between runtime dependencies and development/test dependencies in both configuration and documentation.
+- Do not rely on multi-turn interaction; the entire solution must be described and justified within a single response.
+- Avoid vague language such as "if needed", "as appropriate", or "as much as possible"; provide explicit, actionable instructions and outcomes.
+
+**Quality Gates**
+- Confirm that:
+  - The unified test runner `run_tests.py` meets all specified behavioral requirements (pytest preferred, unittest fallback, correct exit codes, no custom success banners, discovers all tests under `tests/`).
+  - Dependency definitions are normalized and consistent across `config/` JSON files and requirements files, with a clear distinction between legacy and target sets.
+  - There are clear, documented commands or scripts for installing and upgrading dependencies for both local development and CI.
+  - The business logic under `app/` behaves identically for the same inputs before and after the upgrade.
+  - Tests cover both business behavior and key dependency-management flows.
+- Treat these quality gates as mandatory completion criteria. Your final answer must explicitly state that these criteria have been met or explain any deviations.
+
+**Critical Compliance Instructions (High Priority)**
+- You must not alter the observable behavior of the business logic under `app/`; all changes must be behavior-preserving.
+- You must ensure `run_tests.py` is the single, unified, standards-compliant test entry script that behaves exactly as specified.
+- You must base your final conclusions on **actual execution** of `python run_tests.py`, including whether all tests passed and what the exit code was.
+- You must keep the introduction of new mandatory dependencies to a minimum and never beyond common test tools (`pytest`, `coverage`).
+- You must produce a complete, self-contained, single-turn response that does not assume further interaction or clarification.

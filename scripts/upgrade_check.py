@@ -15,19 +15,32 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def main() -> int:
-    req = ROOT / "requirements.txt"
+from .install_deps import read_config
+
+
+def check_upgrade(target_cfg: str | Path, req_file: str | Path) -> bool:
+    target = read_config(target_cfg)
+    req = Path(req_file)
     if not req.exists():
         print("[check] requirements.txt not found; assuming legacy environment.")
-        return 1
+        return False
 
     text = req.read_text(encoding="utf-8")
-    if "pandas==1.3.5" in text:
-        print("[check] Detected legacy pandas pin; upgrade not applied.")
-        return 1
+    # Simple check: all target dependency specs must be visible in the requirements text
+    for name, spec in target.items():
+        token = f"{name}{spec}"
+        if token not in text:
+            print(f"[check] Missing or mismatched token in requirements.txt: {token}")
+            return False
+    print("[check] requirements.txt matches target configuration (best-effort check).")
+    return True
 
-    print("[check] Cannot see the legacy pin; assuming (maybe) upgraded.")
-    return 0
+
+def main() -> int:
+    target_cfg = ROOT / "config" / "dependencies_target.json"
+    req = ROOT / "requirements.txt"
+    ok = check_upgrade(target_cfg, req)
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

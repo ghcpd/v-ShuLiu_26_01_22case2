@@ -28,13 +28,27 @@ def main() -> None:
         print("[legacy] no dependencies defined; configuration is likely broken.")
         return
 
-    parts = ["pip", "install"]
-    for name, spec in deps.items():
-        parts.append(f"{name}{spec}")
+    # Delegate to modern helper to keep generation logic consistent
+    from .install_deps import generate_install_command  # local import
+
+    parts = generate_install_command(deps)
     command = " ".join(parts)
 
     print("[legacy] Generated install command (outdated, for reference only):")
     print(command)
+
+    # Also show the modern target install command if available
+    target_cfg = Path(__file__).resolve().parents[1] / "config" / "dependencies_target.json"
+    if target_cfg.exists():
+        try:
+            from .install_deps import read_config
+
+            tgt = read_config(target_cfg)
+            tgt_cmd = " ".join(generate_install_command(tgt))
+            print("[hint] Target install command:")
+            print(tgt_cmd)
+        except Exception:  # pragma: no cover - defensive
+            pass
 
 
 if __name__ == "__main__":

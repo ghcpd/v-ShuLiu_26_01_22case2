@@ -15,19 +15,19 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> int:
-    legacy = ROOT / "config" / "dependencies_legacy.json"
-    if not legacy.exists():
-        print("[build] legacy dependency file missing; cannot even fake a build.")
+    target = ROOT / "config" / "dependencies_target.json"
+    if not target.exists():
+        print("[build] target dependency file missing; cannot fake a build.")
         return 1
 
-    with legacy.open("r", encoding="utf-8") as f:
+    with target.open("r", encoding="utf-8") as f:
         data = json.load(f)
 
-    print("[build] Using legacy dependency description (this is the messy baseline).")
+    print("[build] Using target dependency description.")
     for name, spec in data.get("dependencies", {}).items():
         print(f" - {name}{spec}")
 
-    print("[build] No real build steps are executed in the baseline script.")
+    print("[build] No real build steps are executed in this small script.")
     return 0
 
 
