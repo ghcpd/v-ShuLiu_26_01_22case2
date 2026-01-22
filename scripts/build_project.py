@@ -1,33 +1,59 @@
-"""Very small build script for dep_upgrade_case_001.
+"""Build verification script for metrics-dashboard-dep-upgrade.
 
-Currently this script just prints information about the legacy
-dependencies. It does not actually build anything or verify that the
-"target" dependency set is installed. The solving model is expected to
-clean this up as part of the dependency-upgrade task.
+This script verifies that the project dependencies are correctly installed
+and the app can be imported without errors.
 """
 
 from __future__ import annotations
 
-import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def verify_imports() -> bool:
+    """Try to import the main app modules."""
+    import sys
+    # Add the parent directory to sys.path
+    root = ROOT.parent if ROOT.name == "scripts" else ROOT
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+
+    try:
+        import app
+        print("[build] Successfully imported app module.")
+        return True
+    except ImportError as e:
+        print(f"[build] Failed to import app: {e}")
+        return False
+
+
+def verify_dependencies() -> bool:
+    """Check if key dependencies are available."""
+    deps = ["pandas", "rich"]
+    for dep in deps:
+        try:
+            __import__(dep)
+            print(f"[build] {dep} is available.")
+        except ImportError:
+            print(f"[build] {dep} is not available.")
+            return False
+    return True
+
+
 def main() -> int:
-    legacy = ROOT / "config" / "dependencies_legacy.json"
-    if not legacy.exists():
-        print("[build] legacy dependency file missing; cannot even fake a build.")
+    print("[build] Verifying project setup...")
+
+    if not verify_dependencies():
+        print("[build] Dependency verification failed.")
         return 1
 
-    with legacy.open("r", encoding="utf-8") as f:
-        data = json.load(f)
+    if not verify_imports():
+        print("[build] Import verification failed.")
+        return 1
 
-    print("[build] Using legacy dependency description (this is the messy baseline).")
-    for name, spec in data.get("dependencies", {}).items():
-        print(f" - {name}{spec}")
-
-    print("[build] No real build steps are executed in the baseline script.")
+    print("[build] Project build verification successful.")
     return 0
 
 
