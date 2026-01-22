@@ -1,12 +1,10 @@
-"""Baseline unified test runner for dep_upgrade_case_001.
+"""Unified test runner for dep_upgrade_case_001.
 
-This script is intentionally imperfect. It can discover and run tests
-under tests/, but it violates several final requirements:
-- It may always exit with code 0, even when tests fail.
-- It prints a custom success banner when all tests pass.
+This script discovers and runs all tests under tests/ (and subdirectories).
+It uses pytest when available, otherwise falls back to unittest.
 
-The solving model must turn this into a fully compliant test entry
-script as described in prompt.txt.
+Exit code 0 only when all tests pass; non-zero if there is any failure
+or error. No custom success banners are printed.
 """
 
 from __future__ import annotations
@@ -20,6 +18,11 @@ TESTS_DIR = ROOT / "tests"
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run tests using pytest if available, else unittest.
+    
+    Returns:
+        0 if all tests pass, 1 if any test fails or errors occur.
+    """
     _ = argv or sys.argv[1:]
 
     try:
@@ -29,16 +32,12 @@ def main(argv: list[str] | None = None) -> int:
 
         suite = unittest.defaultTestLoader.discover(str(TESTS_DIR))
         result = unittest.TextTestRunner(verbosity=2).run(suite)
-        if result.wasSuccessful():
-            print("ALL TESTS PASSED (unittest baseline)")
-            return 0
-        return 1
+        return 0 if result.wasSuccessful() else 1
     else:  # pragma: no cover
-        cmd = [sys.executable, "-m", "pytest", str(TESTS_DIR)]
+        cmd = [sys.executable, "-m", "pytest", str(TESTS_DIR), "-v"]
         return subprocess.call(cmd)
 
 
 if __name__ == "__main__":
     code = main()
-    # BUG: ignore real exit code in the baseline.
-    sys.exit(0)
+    sys.exit(code)

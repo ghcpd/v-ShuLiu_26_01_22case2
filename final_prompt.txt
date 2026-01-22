@@ -1,0 +1,214 @@
+1. Role & Objective
+You are a senior Python engineer and tooling maintainer working on a small demo project called "metrics-dashboard-dep-upgrade". Your objective is to, in a single session, modernize and normalize the project’s dependency management and testing tooling without changing the observable business behavior of the app under app/.
+
+2. Inputs & Context
+- You have filesystem access to a Python project at <TASK_ROOT> with (at minimum) the following structure:
+  - app/
+    - __init__.py
+    - data_processing.py
+    - report.py
+  - config/
+    - dependencies_legacy.json
+    - dependencies_target.json
+    - settings.json
+  - scripts/
+    - build_project.py
+    - install_deps_legacy.py
+    - upgrade_check.py
+  - tests/
+    - __init__.py
+    - test_placeholder.py (initial placeholder tests)
+  - requirements.txt (legacy runtime dependencies)
+  - requirements-dev.txt (partially upgraded dev/test dependencies)
+  - run_tests.py (baseline unified test entry script, not yet compliant)
+  - README.md
+- The business logic in app/ already behaves correctly: it loads a list of numbers, computes basic statistics, and renders a short text report.
+- The project is currently stuck between a legacy dependency set and a desired target set:
+  - Legacy set is reflected in requirements.txt and config/dependencies_legacy.json.
+  - Target set is reflected in requirements-dev.txt and config/dependencies_target.json.
+- Helper scripts under scripts/ currently only understand the legacy dependency set and/or are naive and inconsistent.
+- There is no single, reliable command to install or upgrade dependencies for new machines or CI.
+- The existing run_tests.py script violates requirements: it mishandles exit codes and prints a custom success banner.
+- You can execute shell/Python commands in the environment where <TASK_ROOT> is located.
+- Environment assumptions:
+  - OS: Windows 10 or later.
+  - Python version: 3.8+.
+
+3. Step-by-Step Instructions
+Perform all of the following steps in order, treating this as a single, self-contained task. Do not assume any follow-up conversation.
+
+3.1 Understand the existing project
+1) Inspect the files under app/ (especially data_processing.py and report.py) to understand the current business behavior:
+   - How numbers are loaded (default values, file handling, comments, empty lines).
+   - How statistics are computed (count, mean, min, max, empty input behavior).
+   - How the text report is formatted (line structure, exact text, trailing newline).
+2) Treat the current behavior of the public functions in app/ as the baseline. You must not change their observable behavior (for the same inputs, the outputs must remain semantically equivalent, including report formatting).
+3) Inspect config/dependencies_legacy.json and config/dependencies_target.json to understand how legacy and target dependencies are currently expressed.
+4) Inspect requirements.txt and requirements-dev.txt to see existing pins and mismatches.
+5) Inspect scripts/install_deps_legacy.py, scripts/upgrade_check.py, and scripts/build_project.py to understand the current, imperfect helper scripts.
+6) Inspect run_tests.py and tests/test_placeholder.py to understand the current unified test entry and placeholder tests.
+
+3.2 Normalize and upgrade dependency definitions
+1) Decide on a single, modern "target" dependency set that is consistent across:
+   - config/dependencies_target.json
+   - requirements.txt
+   - requirements-dev.txt
+2) Preserve the "legacy" dependency set as historical reference in config/dependencies_legacy.json and, if needed, comments, but do not continue to treat it as the primary configuration for new environments.
+3) Update requirements.txt to represent only the runtime dependencies using the target versions, using appropriate version ranges (for example, >=X,<Y) rather than hard pins where reasonable.
+4) Update requirements-dev.txt to:
+   - Include all runtime target dependencies.
+   - Include development and test-only dependencies (at least pytest and coverage) with modern, compatible ranges.
+   - Clearly separate runtime vs dev/test dependencies using comments.
+5) Update config/dependencies_legacy.json and config/dependencies_target.json so that:
+   - They have a clear, consistent schema (for example, split into runtime and dev sections instead of a single mixed dependencies object).
+   - The legacy file reflects the old pins; the target file reflects the modern, normalized versions.
+6) Ensure that the normalized configuration makes it clear:
+   - Which config file and which requirements file define runtime dependencies.
+   - Which config file and which requirements file define development/test dependencies.
+7) Do not introduce any new mandatory third-party dependencies beyond common test tools (pytest, coverage). If you need small utilities for comparison or version checking, prefer using the standard library where possible; otherwise, make such utilities optional and clearly documented.
+
+3.3 Provide clear installation and upgrade workflows
+1) Refactor or replace scripts/install_deps_legacy.py so that it becomes a clear dependency-installation helper that:
+   - Reads from the normalized JSON configuration files in config/.
+   - Can show or generate installation commands for both the historical legacy set and the modern target set.
+   - Explicitly recommends using the requirements files (requirements.txt and requirements-dev.txt) as the primary install method for new environments.
+2) Implement or refactor a script under scripts/ (you may reuse upgrade_check.py) that reliably checks whether the current environment matches:
+   - The legacy dependency set.
+   - The target dependency set.
+   The script should:
+   - Read versions/specs from the config JSON.
+   - Inspect installed package versions.
+   - Report, in a clear, developer-oriented way, whether the environment matches the target set, only the legacy set, or neither.
+   - Return a non-zero exit code when the environment does not match the target set (for example, 1 for legacy-only, 2 for neither), and 0 when it matches the target set.
+3) Implement or refactor scripts/build_project.py so that it acts as a small build/verification script that:
+   - Displays or logs the target dependency configuration it expects.
+   - Verifies that required packages can be imported.
+   - Runs a short sanity check of the app’s behavior using the default data pipeline (load_numbers → compute_statistics → format_report) to ensure behavior aligns with expectations.
+   - Runs the unified test entry script run_tests.py and fails if tests do not pass.
+   - Returns exit code 0 only when all verification steps pass; otherwise non-zero.
+4) Design the install/upgrade workflow so that developers and CI can:
+   - Install runtime dependencies using a single command (e.g., python -m pip install -r requirements.txt from <TASK_ROOT>).
+   - Install development/test dependencies using a single command (e.g., python -m pip install -r requirements-dev.txt).
+   - Verify that the environment matches the target set with a single script invocation (e.g., python scripts/upgrade_check.py).
+   - Run a full build/verification with a single command (e.g., python scripts/build_project.py).
+
+3.4 Implement a compliant unified test entry script
+1) Modify run_tests.py so that it satisfies all of the following requirements:
+   - It can be executed from the repository root as:
+     - python run_tests.py
+   - It discovers and runs all tests under the tests/ directory (including subdirectories if any), without requiring manual test listing.
+   - It uses pytest when pytest is installed and importable.
+   - If pytest is not available, it falls back to Python’s built-in unittest framework, discovering and running tests under tests/.
+   - It returns exit code 0 only when all tests pass; returns a non-zero exit code (e.g., 1) if there are any failures or errors.
+   - It may print neutral, framework-typical output, but it must not print any custom success banner such as "PASS", "ALL TESTS PASSED", "ALL GREEN", "OK!!!" or similar; success should be indicated solely by the exit code and standard framework output.
+2) Ensure that the script has a clear main() function that returns an integer exit code and that the __main__ guard passes this code to sys.exit().
+3) Keep the implementation straightforward and robust; avoid unnecessary complexity.
+
+3.5 Create meaningful tests
+1) Replace or extend tests/test_placeholder.py with a meaningful test suite that covers at least:
+   - Unit tests for app.data_processing.load_numbers:
+     - Behavior when the file does not exist (default dataset).
+     - Behavior when loading from a valid file with floats.
+     - Handling of empty lines and comment lines (e.g., starting with #).
+   - Unit tests for app.data_processing.compute_statistics:
+     - Empty input sequence behavior (count and numeric fields).
+     - Single-value input.
+     - Multiple values, including positive and negative numbers.
+   - Unit tests for app.report.format_report:
+     - Overall structure and headings of the report.
+     - Correct embedding of count, mean, min, and max values for typical inputs.
+     - Behavior on edge cases or missing keys (e.g., when stats dict is missing some keys).
+     - Ensuring that output ends with a trailing newline if that is the current behavior.
+2) Add at least one or two integration-style tests that:
+   - Run the full pipeline: load_numbers → compute_statistics → format_report, using both the default behavior (nonexistent file) and a temporary custom input file.
+   - Assert that for known data, the statistics and final report text match the baseline behavior.
+3) Add tests that exercise key dependency-management behavior where appropriate, such as:
+   - Verifying that the upgrade-check script or build script reacts correctly in a simulated environment (to the extent possible without network access or modifying the real environment).
+   - You may use mocks or inject small abstractions if needed, but do not overcomplicate.
+4) Keep the tests deterministic and fast.
+
+3.6 Update documentation
+1) Rewrite or extend README.md so that it clearly explains:
+   - The original dependency problems (legacy vs target sets, inconsistent requirements, outdated scripts).
+   - The new, normalized dependency strategy: which files define runtime dependencies, which define dev/test dependencies, and how legacy vs target sets are represented.
+   - How to set up a fresh development environment (exact commands to install dependencies and run tests).
+   - How to set up and verify a runtime/CI environment (install runtime deps, run upgrade_check.py, run tests or build_project.py).
+   - The role of each helper script in scripts/.
+   - Guarantees about preserved business behavior and supported Python versions.
+2) Include concrete command examples for:
+   - Installing runtime deps.
+   - Installing dev/test deps.
+   - Running the unified test entry script.
+   - Running the upgrade check.
+   - Running the build/verification script.
+3) Ensure the README is self-contained and understandable to a new developer or CI engineer.
+
+3.7 Execute and verify tests in your environment
+1) Ensure that an appropriate Python environment (version 3.8+) is active and that dependencies are installed according to your updated requirements-dev.txt.
+2) From <TASK_ROOT>, execute the unified test entry script exactly as a user or CI would, for example:
+   - python run_tests.py
+3) Observe the actual test run, including:
+   - Which framework was used (pytest vs unittest).
+   - How many tests were collected and run.
+   - Whether they all passed.
+4) Confirm that the exit code is 0 when tests pass and non-zero if you intentionally break a test (you do not need to keep the broken test, but you must be confident the exit code handling is correct).
+5) Optionally, run scripts/build_project.py to confirm that it performs its verification steps and fails appropriately when preconditions are not met; however, the primary requirement is that run_tests.py functions correctly.
+
+4. Output Specification
+After performing all code and configuration changes and running the tests, produce a final, single-turn textual answer (not code-only) that includes at least the following sections:
+1) Summary of Modified and Added Files
+   - Briefly list the main scripts, configuration files, and modules you added or modified, focusing especially on:
+     - Dependency configuration files (requirements.txt, requirements-dev.txt, config/*).
+     - Helper scripts under scripts/.
+     - The unified test entry script run_tests.py.
+     - Tests under tests/.
+   - For each, describe its role at a high level.
+2) Dependency-Upgrade Strategy & Workflow
+   - Explain the target dependency set and how it relates to any remaining legacy configuration.
+   - Describe how developers and CI should:
+     - Install runtime dependencies.
+     - Install development/test dependencies.
+     - Check whether the environment matches the target set.
+     - Run the full build/verification flow.
+3) Testing Command and Results
+   - Clearly state the exact command you executed from <TASK_ROOT> to run the unified tests (for example, python run_tests.py).
+   - State which framework was used (pytest or unittest) in your actual run.
+   - State whether all tests passed; if not, summarize how many tests failed and what general kinds of errors occurred (you do not need full stack traces).
+   - Explicitly confirm that your conclusions about test status are based on real execution of the unified test entry script in your environment, not on assumptions.
+4) Behavior Preservation
+   - Briefly explain how you ensured that the business behavior under app/ (data loading, statistics, and report formatting) remains semantically equivalent to the original baseline for the same inputs.
+5) Any Notable Limitations or Follow-Ups
+   - Mention any limitations you encountered that prevent full adherence to the requirements, if any.
+   - Mention any future improvements that could be made, as long as they do not contradict the current constraints.
+
+5. Constraints & Preferences
+- Do not change the public behavior of the functions in app/; for the same inputs, they must produce the same outputs as before, including issues like default values and report formatting.
+- Do not introduce new mandatory third-party dependencies beyond common test tools such as pytest and coverage. If you use additional tools in scripts, make them optional and clearly documented, or rely on the standard library.
+- Assume the project will be used on Windows 10+ with Python 3.8+; avoid using features incompatible with this range.
+- Keep helper scripts simple, robust, and focused on dependency management and verification; avoid over-engineering.
+- Keep tests fast and deterministic so they are suitable for CI.
+- The unified test entry script must not print custom "success" banners; rely on the test framework’s standard output and the process exit code.
+- All commands and paths should be written assuming they are executed from <TASK_ROOT> as the current working directory.
+
+6. Quality Gates
+Before finalizing your answer, verify the following conditions:
+1) All changes are self-consistent: dependency definitions in requirements.txt, requirements-dev.txt, and config/* do not conflict and correctly represent legacy vs target sets.
+2) The helper scripts under scripts/:
+   - Run without tracebacks in a correctly configured environment.
+   - Return appropriate exit codes for success/failure conditions.
+3) The unified test entry script run_tests.py:
+   - Discovers and runs tests under tests/.
+   - Uses pytest when available and unittest as a fallback.
+   - Returns exit code 0 only when tests pass.
+4) The tests under tests/:
+   - Cover the key behaviors of app/data_processing.py and app/report.py and at least some dependency-management behavior.
+   - All pass when run via python run_tests.py in your environment.
+5) The final textual answer you produce:
+   - Contains all sections described in the Output Specification.
+   - Describes real, executed test results rather than hypothetical ones.
+
+Critical compliance instructions (must be followed strictly):
+- Do not alter the observable business behavior of any public functions under app/.
+- Do not add mandatory third-party dependencies other than pytest and coverage.
+- Base all statements about test results on actual execution of the unified test entry script from <TASK_ROOT> (e.g., python run_tests.py) in your environment.
+- Produce a single, self-contained final answer that requires no further interaction or clarification.

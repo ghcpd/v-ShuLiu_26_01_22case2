@@ -1,6 +1,10 @@
-# Development and test dependencies (partially upgraded)
+# Development and test dependencies (target modern versions)
+# Includes all runtime dependencies plus dev/test tools
 
+# Runtime
 pandas>=2.0,<3.0
 rich>=13.0.0,<14.0.0
-pytest
-coverage
+
+# Dev/Test
+pytest>=7.0.0
+coverage>=7.0.0

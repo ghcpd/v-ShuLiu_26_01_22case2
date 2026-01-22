@@ -1,8 +1,12 @@
 {
-  "description": "Historical dependency pins for metrics-dashboard-dep-upgrade.",
+  "description": "Historical dependency pins for metrics-dashboard-dep-upgrade (legacy).",
   "python": ">=3.8,<3.12",
-  "dependencies": {
+  "runtime": {
     "pandas": "==1.3.5",
     "rich": "==10.16.2"
+  },
+  "dev": {
+    "pytest": ">=3.0",
+    "coverage": ">=4.0"
   }
 }
