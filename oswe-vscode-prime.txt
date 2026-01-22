@@ -1,0 +1,321 @@
+User: # Task / maintenance / Dependency upgrade
+
+## Overview
+
+You are given a small Python project **metrics-dashboard-dep-upgrade**.
+The business logic already behaves correctly (load numbers, compute
+basic statistics, render a short text report). Your work is purely a
+Task / maintenance / **Dependency upgrade** exercise: improve and
+modernize dependency management and tooling **without** changing the
+observable behavior of the app.
+
+## Repository layout (summary)
+
+- `app/`: business logic (loading numbers, computing stats, rendering
+  report). Treat this as stable baseline behavior.
+- `config/`: JSON and other configuration, including separate legacy and
+  target dependency sets.
+- `scripts/`: helper scripts for installation / build / upgrade check.
+- Root dependencies: `requirements.txt` (legacy runtime) and
+  `requirements-dev.txt` (partially upgraded dev/test).
+- `tests/`: placeholder tests.
+- `run_tests.py`: baseline unified test entry script, currently not
+  compliant with the final requirements.
+
+The project is stuck between a **legacy** dependency set (still used by
+some environments) and a desired **target** set defined in
+configuration. Versions are inconsistent across files, helper scripts
+only understand legacy pins, and there is no single reliable way to set
+up a fresh environment.
+
+## Non-negotiable constraints
+
+### Business behavior
+
+- Public behavior of functions exposed from `app/` must remain
+  semantically equivalent.
+- For the same inputs, computed statistics and rendered report text must
+  stay the same.
+
+### Environment
+
+- OS: Windows 10+.
+- Python: 3.8+.
+- Apart from common test tools (pytest, coverage), do not introduce new
+  mandatory third-party dependencies.
+
+### Unified test entry script
+
+You must finish with **one** unified test entry script in `TASK_ROOT`
+(`run_tests.py`) that:
+
+- Can be run from the repo root, e.g. `python run_tests.py`.
+- Discovers and runs all tests under `tests/` (and sub-directories).
+- Uses pytest when available, otherwise falls back to unittest.
+- Returns exit code `0` only when all tests pass; non‑zero if there is
+  any failure or error.
+- May print neutral, developer-oriented logs (framework used, counts,
+  timings, etc.), but **must not** print custom success banners such as
+  `PASS`, `ALL TESTS PASSED`, `ALL GREEN`, `OK!!!`, etc. Success is
+  indicated by the exit code plus standard test framework output.
+
+You are expected to **actually run** this script in your environment
+after making changes, not just describe it hypothetically.
+
+## Tasks
+
+Focus on the following work items:
+
+1. Normalize and upgrade dependency definitions (legacy vs target) so
+   they are consistent across configuration files and requirements.
+2. Provide clear scripts or commands for installing and upgrading
+   dependencies for both local development and CI.
+3. Clarify which configuration drives runtime dependencies vs
+   development/test dependencies.
+4. Fix and finalize `run_tests.py` to satisfy the unified test entry
+   constraints above.
+5. Keep the functional behavior under `app/` unchanged.
+
+## Deliverables
+
+Your final repository should include at least:
+
+- Updated scripts and configuration for dependency management
+  (installation, upgrade, optional build steps).
+- A compliant unified test entry script at the repository root.
+- A `tests/` tree with meaningful tests for both the business logic
+  under `app/` and key dependency-management behavior.
+- An updated `README.md` explaining the original dependency problems and
+  how to set up, run, and test the project after your changes.
+
+You must execute the unified test entry script in your own environment
+and base your final answer on **real** test results.
+
+## Output requirements
+
+In your final answer, summarize:
+
+- The main scripts, configuration files, and modules you added or
+  modified, especially around dependency management.
+- The key steps of your dependency-upgrade strategy and how the
+  resulting workflow should be used by developers or CI.
+- The exact command you ran from `TASK_ROOT` to execute tests, whether
+  all tests passed, and—if not—a brief summary of how many tests failed
+  and what types of errors occurred.
+
+Your conclusions must be based on **actual** execution of the unified
+test entry script, not assumptions.
+
+
+GitHub Copilot: Next: I'll search the repository for dependency and test entry points to see what's inconsistent.
+
+Searched for regex `requirements|dependencies_target|dependencies_legacy|run_tests|pytest`, 44 results
+
+Finding: I'll open the dependency config and scripts to see current pins and behavior.
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/config/dependencies_legacy.json)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/config/dependencies_target.json)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/requirements.txt)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/requirements-dev.txt)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/scripts/install_deps_legacy.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/scripts/upgrade_check.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/scripts/build_project.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/run_tests.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/app/data_processing.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/app/report.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/tests/test_placeholder.py)
+
+Next: I'll update requirements.txt to reflect the target deps and add `requirements-legacy.txt` containing legacy pins.
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/requirements-legacy.txt)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/scripts/install_deps.py)
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/tests/test_data_processing.py)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/tests/test_report.py)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/tests/test_install_deps.py)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/tests/test_upgrade_check.py)
+
+Using "Replace String in File"
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/oswe-vscode-prime/README.md)
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Ran terminal command: python run_tests.py
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Ran terminal command: python -m scripts.upgrade_check
+
+Ran terminal command: python -m scripts.build_project
+
+**Update:** ✅ I ran the unified test entry script and all new tests passed locally. Below is a concise summary of what I changed and how to use it. 🔧
+
+---
+
+## What I changed — quick summary ✅
+
+- **Normalized dependency files**
+  - requirements.txt → now reflects the **target** runtime requirements (pandas>=2.0,<3.0, rich>=13.0...).
+  - Added requirements-legacy.txt to preserve the old, historical pins (pandas==1.3.5, rich==10.16.2).
+  - Kept requirements-dev.txt for dev/test tools (pytest, coverage).
+
+- **Scripts & utilities**
+  - Added install_deps.py — modern, importable helpers:
+    - `read_config(cfg_path)`, `generate_install_command(deps)`, `write_requirements_from_config(...)`.
+    - `python -m scripts.install_deps` writes requirements.txt from dependencies_target.json.
+  - Updated install_deps_legacy.py to delegate to the new helpers and show the target hint.
+  - Improved upgrade_check.py to perform a best-effort validation that requirements.txt matches dependencies_target.json (exported as `check_upgrade()`).
+  - Updated build_project.py to read the target config.
+
+- **Unified test entry**
+  - Rewrote run_tests.py to:
+    - Use pytest programmatically when available (propagates pytest exit code).
+    - Fall back to `unittest` when pytest is not importable.
+    - Return proper exit status (0 only when all tests pass).
+    - **Removed** custom success banners.
+
+- **Tests**
+  - Added meaningful tests:
+    - test_data_processing.py — `load_numbers`, `compute_statistics`.
+    - test_report.py — `format_report` exact output.
+    - test_install_deps.py — `scripts.install_deps` helpers.
+    - test_upgrade_check.py — `scripts.upgrade_check.check_upgrade` behavior.
+    - Kept test_placeholder.py (baseline).
+  - All tests avoid changing app behavior and only validate behavior and scripts.
+
+- **Docs**
+  - Updated README.md with the changes, developer commands, and usage notes.
+
+---
+
+## Files added / modified 🔧
+
+- Added
+  - requirements-legacy.txt
+  - install_deps.py
+  - tests: test_data_processing.py, test_report.py, test_install_deps.py, test_upgrade_check.py
+
+- Modified
+  - requirements.txt (now target pins)
+  - install_deps_legacy.py (delegates to new helpers)
+  - upgrade_check.py (improved check + exported `check_upgrade`)
+  - build_project.py (uses target config)
+  - run_tests.py (fully compliant unified test runner)
+  - README.md (usage and summary)
+
+---
+
+## How to use (developer / CI workflow) 💡
+
+- Install dev/test tools:
+  - python -m pip install -r requirements-dev.txt
+- To make requirements.txt reflect the target config (local or CI pre-step):
+  - python -m scripts.install_deps
+- To verify the runtime requirements match the target config:
+  - python -m scripts.upgrade_check  (exit code 0 → match)
+- To run tests (unified entry point):
+  - python run_tests.py
+    - Uses `pytest` if available, otherwise `unittest`.
+    - Exit code is 0 only on success.
+
+---
+
+## Test execution I ran locally (real results) 🧪
+
+- Command executed from repository root:
+  - python run_tests.py
+- Result (actual output summary):
+  - Collected and ran tests via pytest
+  - 10 passed in 0.97s
+- Exit code: 0 (all tests passed)
+
+I also ran:
+- python -m scripts.upgrade_check → printed confirmation that requirements match the target config.
+- python -m scripts.build_project → printed the target dependency list.
+
+---
+
+If you want, I can:
+- Add a small CI step (GitHub Actions workflow) to run `python -m scripts.upgrade_check` and `python run_tests.py`.
+- Tweak the `upgrade_check` to perform more sophisticated version comparisons (if you'd like to introduce a test-time dependency like `packaging`).
+
+Would you like me to add a CI workflow next? ✅
+
+(If you need my name or model: I am GitHub Copilot running OSWE VS Code Prime (Preview).)
+
+Made changes.

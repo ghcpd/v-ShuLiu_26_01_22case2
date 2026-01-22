@@ -24,21 +24,21 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         import pytest  # type: ignore
-    except ImportError:  # pragma: no cover
+    except Exception:  # pragma: no cover - tests will cover both branches
         import unittest
 
         suite = unittest.defaultTestLoader.discover(str(TESTS_DIR))
         result = unittest.TextTestRunner(verbosity=2).run(suite)
-        if result.wasSuccessful():
-            print("ALL TESTS PASSED (unittest baseline)")
-            return 0
-        return 1
-    else:  # pragma: no cover
-        cmd = [sys.executable, "-m", "pytest", str(TESTS_DIR)]
-        return subprocess.call(cmd)
+        return 0 if result.wasSuccessful() else 1
+    else:
+        # Use pytest programmatically so we can propagate its exit code
+        # without spawning a subprocess. This keeps the runner simple and
+        # portable across environments.
+        # Note: pytest.main returns an exit code integer.
+        rc = pytest.main([str(TESTS_DIR)])
+        return int(rc)
 
 
 if __name__ == "__main__":
     code = main()
-    # BUG: ignore real exit code in the baseline.
-    sys.exit(0)
+    sys.exit(code)

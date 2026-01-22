@@ -1,3 +1,4 @@
-# Runtime dependencies (legacy) for dep_upgrade_case_001
-pandas==1.3.5
-rich==10.16.2
+# Runtime dependencies (target)
+# This file reflects the target, modern runtime dependency pins
+pandas>=2.0,<3.0
+rich>=13.0.0,<14.0.0
