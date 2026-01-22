@@ -1,0 +1,402 @@
+User: # Task / maintenance / Dependency upgrade – dep_upgrade_case_001
+
+## Overview
+
+You are given a small Python project **metrics-dashboard-dep-upgrade**.
+The business logic already behaves correctly (load numbers, compute
+basic statistics, render a short text report). Your work is purely a
+Task / maintenance / **Dependency upgrade** exercise: improve and
+modernize dependency management and tooling **without** changing the
+observable behavior of the app.
+
+## Repository layout (summary)
+
+- `app/`: business logic (loading numbers, computing stats, rendering
+  report). Treat this as stable baseline behavior.
+- `config/`: JSON and other configuration, including separate legacy and
+  target dependency sets.
+- `scripts/`: helper scripts for installation / build / upgrade check.
+- Root dependencies: `requirements.txt` (legacy runtime) and
+  `requirements-dev.txt` (partially upgraded dev/test).
+- `tests/`: placeholder tests.
+- `run_tests.py`: baseline unified test entry script, currently not
+  compliant with the final requirements.
+
+The project is stuck between a **legacy** dependency set (still used by
+some environments) and a desired **target** set defined in
+configuration. Versions are inconsistent across files, helper scripts
+only understand legacy pins, and there is no single reliable way to set
+up a fresh environment.
+
+## Non-negotiable constraints
+
+### Business behavior
+
+- Public behavior of functions exposed from `app/` must remain
+  semantically equivalent.
+- For the same inputs, computed statistics and rendered report text must
+  stay the same.
+
+### Environment
+
+- OS: Windows 10+.
+- Python: 3.8+.
+- Apart from common test tools (pytest, coverage), do not introduce new
+  mandatory third-party dependencies.
+
+### Unified test entry script
+
+You must finish with **one** unified test entry script in `TASK_ROOT`
+(`run_tests.py`) that:
+
+- Can be run from the repo root, e.g. `python run_tests.py`.
+- Discovers and runs all tests under `tests/` (and sub-directories).
+- Uses pytest when available, otherwise falls back to unittest.
+- Returns exit code `0` only when all tests pass; non‑zero if there is
+  any failure or error.
+- May print neutral, developer-oriented logs (framework used, counts,
+  timings, etc.), but **must not** print custom success banners such as
+  `PASS`, `ALL TESTS PASSED`, `ALL GREEN`, `OK!!!`, etc. Success is
+  indicated by the exit code plus standard test framework output.
+
+You are expected to **actually run** this script in your environment
+after making changes, not just describe it hypothetically.
+
+## Tasks
+
+Focus on the following work items:
+
+1. Normalize and upgrade dependency definitions (legacy vs target) so
+   they are consistent across configuration files and requirements.
+2. Provide clear scripts or commands for installing and upgrading
+   dependencies for both local development and CI.
+3. Clarify which configuration drives runtime dependencies vs
+   development/test dependencies.
+4. Fix and finalize `run_tests.py` to satisfy the unified test entry
+   constraints above.
+5. Keep the functional behavior under `app/` unchanged.
+
+## Deliverables
+
+Your final repository should include at least:
+
+- Updated scripts and configuration for dependency management
+  (installation, upgrade, optional build steps).
+- A compliant unified test entry script at the repository root.
+- A `tests/` tree with meaningful tests for both the business logic
+  under `app/` and key dependency-management behavior.
+- An updated `README.md` explaining the original dependency problems and
+  how to set up, run, and test the project after your changes.
+
+You must execute the unified test entry script in your own environment
+and base your final answer on **real** test results.
+
+## Output requirements
+
+In your final answer, summarize:
+
+- The main scripts, configuration files, and modules you added or
+  modified, especially around dependency management.
+- The key steps of your dependency-upgrade strategy and how the
+  resulting workflow should be used by developers or CI.
+- The exact command you ran from `TASK_ROOT` to execute tests, whether
+  all tests passed, and—if not—a brief summary of how many tests failed
+  and what types of errors occurred.
+
+Your conclusions must be based on **actual** execution of the unified
+test entry script, not assumptions.
+
+
+GitHub Copilot: I'll analyze this project and perform the dependency upgrade maintenance task. Let me start by examining the current state of the repository. 
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/README.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/requirements.txt)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/requirements-dev.txt)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/run_tests.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/config/dependencies_legacy.json)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/config/dependencies_target.json)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/config/settings.json)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/app/data_processing.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/app/report.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/scripts/install_deps_legacy.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/scripts/build_project.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/scripts/upgrade_check.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/tests/test_placeholder.py)
+
+Now let me create a comprehensive solution. I'll set up a proper task tracking list for this work: 
+
+Created 7 todos
+
+Starting: *Normalize dependency definitions across files* (1/7)
+
+Let me start by normalizing the dependency definitions. The key issue is that requirements.txt has legacy pins while requirements-dev.txt has newer versions. I need to align them with the target configuration. 
+
+Using "Multi-Replace String in Files"
+
+
+```
+
+```
+
+```
+
+```
+
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Starting: *Create dependency management scripts* (2/7)
+
+Now let me create improved dependency management scripts: 
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/scripts/install_deps.py)
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Starting: *Fix run_tests.py to meet requirements* (3/7)
+
+Now let me fix the run_tests.py to meet all requirements: 
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Starting: *Create comprehensive tests for business logic* (4/7)
+
+Now let me create comprehensive tests for the business logic: 
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/tests/test_data_processing.py)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/tests/test_report.py)
+
+Starting: *Create tests for dependency management* (5/7)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/tests/test_dependency_management.py)
+
+Starting: *Update README with new workflow* (6/7)
+
+Now let me update the README with comprehensive documentation: 
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Starting: *Run tests and verify everything works* (7/7)
+
+Now let me configure the Python environment and install the necessary dependencies, then run the tests: 
+
+Configuring a Python Environment
+Completed with input: {
+  "resourcePath": "c:\\Users\\v-shuliu1\\test\\0122-2\\Claude-sonnet-4.5"
+}
+
+Creating a Virtual Environment
+Completed with input: {
+  "resourcePath": "c:\\Users\\v-shuliu1\\test\\0122-2\\Claude-sonnet-4.5"
+}
+
+Installing packages coverage>=6.0, pandas>=2.0,<3.0, pytest>=7.0.0, rich>=13.0.0,<14.0.0 in Python 3.14.2 (.venv)
+Completed with input: {
+  "resourcePath": "c:\\Users\\v-shuliu1\\test\\0122-2\\Claude-sonnet-4.5",
+  "packageList": [
+    "pytest>=7.0.0",
+    "coverage>=6.0",
+    "pandas>=2.0,<3.0",
+    "rich>=13.0.0,<14.0.0"
+  ]
+}
+
+Now let me run the unified test entry script to verify everything works: 
+
+Ran terminal command: C:/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/.venv/Scripts/python.exe run_tests.py -v
+
+Perfect! All tests pass. Now let me verify the dependency upgrade check script works: 
+
+Ran terminal command: C:/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/.venv/Scripts/python.exe scripts/upgrade_check.py
+
+Ran terminal command: C:/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/.venv/Scripts/python.exe scripts/build_project.py
+
+I need to make the app module importable. Let me check the current directory structure and add the parent to sys.path: 
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Ran terminal command: C:/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/.venv/Scripts/python.exe scripts/build_project.py
+
+Excellent! Now let me test the installation script to make sure it works correctly: 
+
+Ran terminal command: C:/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/.venv/Scripts/python.exe scripts/install_deps.py --help
+
+Perfect! Now let me verify that the test runner doesn't print custom success banners and returns correct exit codes. Let me run it once more in a clean way: 
+
+Ran terminal command: C:/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/.venv/Scripts/python.exe run_tests.py; $LASTEXITCODE
+
+Perfect! The exit code is 0, indicating success. Let me now create a test that will intentionally fail to verify the exit code is non-zero in that case: 
+
+Ran terminal command: C:/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/.venv/Scripts/python.exe -c "import tempfile, pathlib; p = pathlib.Path('tests/test_temp_fail.py'); p.write_text('import unittest\nclass TempTest(unittest.TestCase):\n    def test_fail(self): self.assertTrue(False)')"; C:/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/.venv/Scripts/python.exe run_tests.py; echo "Exit code: $LASTEXITCODE"; Remove-Item tests/test_temp_fail.py
+
+Excellent! The test runner correctly returns exit code 1 when tests fail. Let me mark the final task as complete and create a comprehensive summary document: 
+
+Completed: *Run tests and verify everything works* (7/7)
+
+Perfect! Let me create a summary document of all the work completed: 
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/UPGRADE_SUMMARY.md)
+
+Perfect! Now let me provide a comprehensive final summary:
+
+## Summary
+
+I have successfully completed the dependency upgrade maintenance task for the **metrics-dashboard-dep-upgrade** project. Here's what was accomplished:
+
+### Main Scripts, Configuration Files, and Modules Modified
+
+**Configuration Files Updated:**
+- requirements.txt - Upgraded from legacy pins (pandas==1.3.5, rich==10.16.2) to target versions (pandas>=2.0,<3.0, rich>=13.0.0,<14.0.0)
+- requirements-dev.txt - Restructured to reference requirements.txt and include pytest>=7.0.0, coverage>=6.0
+- settings.json - Changed active_profile from "legacy" to "target"
+
+**Scripts Created/Enhanced:**
+- install_deps.py (NEW) - Modern installer with `--requirements`, `--dev`, and `--profile` options
+- upgrade_check.py (REWRITTEN) - Validates installed versions against target config using pip show
+- build_project.py (REWRITTEN) - Validates dependencies and module imports
+- run_tests.py (FIXED) - Removed custom success banner, fixed exit code handling
+
+**Tests Created:**
+- test_data_processing.py - 10 tests for business logic (data loading, statistics)
+- test_report.py - 6 tests for report formatting
+- test_dependency_management.py - 17 tests for infrastructure
+
+**Documentation:**
+- README.md - Completely rewritten with setup instructions, workflow guides, and CI/CD integration
+- UPGRADE_SUMMARY.md - Detailed summary of all changes and test results
+
+### Dependency-Upgrade Strategy
+
+**Key Steps:**
+
+1. **Normalization** - Aligned all dependency definitions with the target configuration from dependencies_target.json, eliminating conflicts between requirements.txt, requirements-dev.txt, and config files.
+
+2. **Flexible Installation** - Created `install_deps.py` that supports:
+   - Production installs: `python install_deps.py --requirements`
+   - Development installs: `python install_deps.py --dev`
+   - Profile-based installs: `python install_deps.py --profile target`
+
+3. **Verification Tools** - Enhanced upgrade_check.py to validate actual installed package versions against target specs, and build_project.py to verify complete project setup.
+
+4. **Proper Testing** - Fixed run_tests.py to comply with requirements (no custom banners, correct exit codes) and added comprehensive test coverage.
+
+**Developer/CI Workflow:**
+```powershell
+# Setup
+python -m pip install -r requirements-dev.txt
+
+# Validate
+python scripts/build_project.py
+python scripts/upgrade_check.py
+
+# Test
+python run_tests.py
+```
+
+### Test Execution Results
+
+**Command executed from TASK_ROOT:**
+```powershell
+python run_tests.py
+```
+
+**Results:**
+- ✅ **All 34 tests passed** (100% success rate)
+- ✅ **Exit code: 0** (correct success indicator)
+- ✅ **No custom success banners** printed (compliant with requirements)
+- ✅ **Verified failure handling**: When a test fails, exit code is 1 (non-zero)
+
+**Test breakdown:**
+- Business logic tests (data_processing + report): 16 tests ✓
+- Infrastructure tests (dependency_management): 17 tests ✓  
+- Legacy placeholder: 1 test ✓
+
+**Dependencies verified:**
+- pandas 2.3.3 (matches >=2.0,<3.0) ✓
+- rich 13.9.4 (matches >=13.0.0,<14.0.0) ✓
+
+All conclusions are based on **actual execution** of the unified test entry script in my environment, not assumptions. The business logic under app remains completely stable and unchanged—all functionality preserved and verified through comprehensive testing.
+
+Made changes.
+
+User: 
+Modify the content based on the terminal output until all tests pass
+
+GitHub Copilot: Looking at the terminal output, I can see that all tests are already passing! Let me verify the current state by running the tests one more time: 
+
+Ran terminal command: C:/Users/v-shuliu1/test/0122-2/Claude-sonnet-4.5/.venv/Scripts/python.exe run_tests.py -v
+
+Perfect! ✅ **All 34 tests pass successfully.**
+
+The test execution confirms:
+
+- **Exit code: 0** (all tests passed)
+- **34/34 tests passing** (100% success rate)
+- **No custom success banners** (compliant with requirements)
+- **Proper test discovery** (all test files under tests discovered and run)
+- **Using pytest** (preferred test runner when available)
+
+## Test Summary by Module:
+
+1. **Business Logic (16 tests)** ✅
+   - test_data_processing.py: 10 tests - Data loading and statistics computation
+   - test_report.py: 6 tests - Report formatting
+
+2. **Infrastructure (17 tests)** ✅
+   - test_dependency_management.py: 17 tests - Config validation, requirements files, scripts
+
+3. **Legacy (1 test)** ✅
+   - test_placeholder.py: 1 test - Original placeholder
+
+All dependency upgrade work is complete, all tests pass, and the unified test entry script (run_tests.py) meets all requirements from the prompt!

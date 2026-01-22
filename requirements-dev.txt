@@ -1,6 +1,6 @@
-# Development and test dependencies (partially upgraded)
+# Development and test dependencies
+# Includes runtime dependencies plus testing tools
+-r requirements.txt
 
-pandas>=2.0,<3.0
-rich>=13.0.0,<14.0.0
-pytest
-coverage
+pytest>=7.0.0
+coverage>=6.0
